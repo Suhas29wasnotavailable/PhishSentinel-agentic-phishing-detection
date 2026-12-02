@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 – 2026-11-18
+### Added
+- `phishsentinel.conformal`: Mondrian conformal prediction and a Learn-then-Test risk-controlled router (exact Clopper–Pearson bounds) for deciding which emails skip the LLM agents.
+- `phishsentinel.injection`: detection of prompt injection aimed at AI triage (instructions to an AI, chat-template tokens, hidden HTML text), mapped to MITRE ATLAS AML.T0051.001, and `spotlight()` datamarking for LLM inputs.
+- The parser extracts text hidden from the reader (`display:none`, zero font size, zero opacity, `mso-hide`) as `hidden_text`.
+- `phishsentinel-mcp`: the forensic tools as a read-only Model Context Protocol server (`pip install ".[mcp]"`).
+- `experiments/`: the notebook's split reproduced exactly, the routing and injection evaluations, and a ModernBERT fine-tuning script.
+- `examples/suspicious_prompt_injection.eml`.
+
 ## 0.4.0 – 2026-11-05
 ### Added
 - `--markdown`: ticket-ready triage note with an ATT&CK-linked signal table and defanged indicators.

@@ -1,0 +1,190 @@
+[
+  {
+    "model": "TF-IDF + logistic regression",
+    "policy": "fixed band 0.15-0.85 (notebook)",
+    "alpha": null,
+    "coverage_phishing": null,
+    "coverage_legitimate": null,
+    "escalation_rate": 0.0633782621164325,
+    "auto_error_rate": 0.0027556644213104714,
+    "missed_phishing_auto": 1
+  },
+  {
+    "model": "TF-IDF + logistic regression",
+    "policy": "conformal, alpha=0.005",
+    "alpha": 0.005,
+    "coverage_phishing": 0.9915644171779141,
+    "coverage_legitimate": 0.9958772331653688,
+    "escalation_rate": 0.03527387439059363,
+    "auto_error_rate": 0.005945303210463734,
+    "missed_phishing_auto": 11,
+    "band": [
+      0.2911,
+      0.8232
+    ]
+  },
+  {
+    "model": "TF-IDF + logistic regression",
+    "policy": "conformal, alpha=0.01",
+    "alpha": 0.01,
+    "coverage_phishing": 0.9892638036809815,
+    "coverage_legitimate": 0.9899221255153459,
+    "escalation_rate": 0.0068827071981646115,
+    "auto_error_rate": 0.010395610742131101,
+    "missed_phishing_auto": 14,
+    "band": [
+      0.4124,
+      0.5723
+    ]
+  },
+  {
+    "model": "TF-IDF + logistic regression",
+    "policy": "conformal, alpha=0.02",
+    "alpha": 0.02,
+    "coverage_phishing": 0.9861963190184049,
+    "coverage_legitimate": 0.9807604214383875,
+    "escalation_rate": 0.006309148264984227,
+    "auto_error_rate": 0.010966810966810967,
+    "missed_phishing_auto": 13,
+    "band": [
+      0.5338,
+      0.3976
+    ]
+  },
+  {
+    "model": "TF-IDF + logistic regression",
+    "policy": "conformal, alpha=0.05",
+    "alpha": 0.05,
+    "coverage_phishing": 0.9532208588957055,
+    "coverage_legitimate": 0.9477782867613376,
+    "escalation_rate": 0.045884714654430746,
+    "auto_error_rate": 0.004508566275924256,
+    "missed_phishing_auto": 5,
+    "band": [
+      0.7747,
+      0.1821
+    ]
+  },
+  {
+    "model": "TF-IDF + logistic regression",
+    "policy": "risk control, miss & false alarm \u2264 0.5% (95% conf.)",
+    "alpha": 0.005,
+    "coverage_phishing": 1.0,
+    "coverage_legitimate": 0.9986257443884563,
+    "escalation_rate": 0.6722110696874104,
+    "auto_error_rate": 0.0026246719160104987,
+    "missed_phishing_auto": 0,
+    "band": [
+      0.0,
+      0.9204
+    ]
+  },
+  {
+    "model": "TF-IDF + logistic regression",
+    "policy": "risk control, miss & false alarm \u2264 1.0% (95% conf.)",
+    "alpha": 0.01,
+    "coverage_phishing": 0.9915644171779141,
+    "coverage_legitimate": 0.9954191479615209,
+    "escalation_rate": 0.033266418124462294,
+    "auto_error_rate": 0.006229605458320973,
+    "missed_phishing_auto": 11,
+    "band": [
+      0.2905,
+      0.7989
+    ]
+  },
+  {
+    "model": "ModernBERT-base, fine-tuned",
+    "policy": "fixed band 0.15-0.85 (notebook)",
+    "alpha": null,
+    "coverage_phishing": null,
+    "coverage_legitimate": null,
+    "escalation_rate": 0.010610840263837074,
+    "auto_error_rate": 0.01217391304347826,
+    "missed_phishing_auto": 16
+  },
+  {
+    "model": "ModernBERT-base, fine-tuned",
+    "policy": "conformal, alpha=0.005",
+    "alpha": 0.005,
+    "coverage_phishing": 0.9961656441717791,
+    "coverage_legitimate": 0.9931287219422813,
+    "escalation_rate": 0.04215658158875824,
+    "auto_error_rate": 0.005988023952095809,
+    "missed_phishing_auto": 5,
+    "band": [
+      0.0015,
+      0.9903
+    ]
+  },
+  {
+    "model": "ModernBERT-base, fine-tuned",
+    "policy": "conformal, alpha=0.01",
+    "alpha": 0.01,
+    "coverage_phishing": 0.9938650306748467,
+    "coverage_legitimate": 0.9885478699038021,
+    "escalation_rate": 0.024663034126756526,
+    "auto_error_rate": 0.009703028521023229,
+    "missed_phishing_auto": 8,
+    "band": [
+      0.0063,
+      0.916
+    ]
+  },
+  {
+    "model": "ModernBERT-base, fine-tuned",
+    "policy": "conformal, alpha=0.02",
+    "alpha": 0.02,
+    "coverage_phishing": 0.9815950920245399,
+    "coverage_legitimate": 0.9830508474576272,
+    "escalation_rate": 0.0,
+    "auto_error_rate": 0.01749354746200172,
+    "missed_phishing_auto": 24,
+    "band": [
+      0.3479,
+      0.36
+    ]
+  },
+  {
+    "model": "ModernBERT-base, fine-tuned",
+    "policy": "conformal, alpha=0.05",
+    "alpha": 0.05,
+    "coverage_phishing": 0.9562883435582822,
+    "coverage_legitimate": 0.9496106275767293,
+    "escalation_rate": 0.04244336105534844,
+    "auto_error_rate": 0.0056903264450434265,
+    "missed_phishing_auto": 4,
+    "band": [
+      0.9869,
+      0.0013
+    ]
+  },
+  {
+    "model": "ModernBERT-base, fine-tuned",
+    "policy": "risk control, miss & false alarm \u2264 0.5% (95% conf.)",
+    "alpha": 0.005,
+    "coverage_phishing": 1.0,
+    "coverage_legitimate": 0.9995419147961521,
+    "escalation_rate": 0.7086320619443648,
+    "auto_error_rate": 0.000984251968503937,
+    "missed_phishing_auto": 0,
+    "band": [
+      0.0,
+      1.0
+    ]
+  },
+  {
+    "model": "ModernBERT-base, fine-tuned",
+    "policy": "risk control, miss & false alarm \u2264 1.0% (95% conf.)",
+    "alpha": 0.01,
+    "coverage_phishing": 0.9976993865030674,
+    "coverage_legitimate": 0.9931287219422813,
+    "escalation_rate": 0.055921995985087514,
+    "auto_error_rate": 0.0054678007290400975,
+    "missed_phishing_auto": 3,
+    "band": [
+      0.0005,
+      0.9902
+    ]
+  }
+]

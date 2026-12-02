@@ -203,5 +203,6 @@ def analyze_signals(raw, trusted=()):
     trusted: extra registered domains to treat like known brand domains (e.g. your organisation's own)."""
     from .text import parse_input
     e = parse_input(raw)
+    from .injection import injection_signals
     e["trusted"] = {registered_domain(d) for d in trusted}
-    return e, header_forensics(e) + url_intel(e) + content_forensics(e)
+    return e, header_forensics(e) + url_intel(e) + content_forensics(e) + injection_signals(e)
