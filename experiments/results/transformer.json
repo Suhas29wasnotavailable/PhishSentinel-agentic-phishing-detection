@@ -1,0 +1,37 @@
+{
+  "model": "answerdotai/ModernBERT-base",
+  "max_len": 256,
+  "epochs": 2,
+  "lr": 3e-05,
+  "batch": 16,
+  "device": "mps",
+  "train_seconds": 2780,
+  "test": {
+    "f1": 0.9770642201834863,
+    "precision": 0.9740853658536586,
+    "recall": 0.9800613496932515,
+    "roc_auc": 0.9982005050178597,
+    "false_positives": 34,
+    "false_negatives": 26,
+    "n": 3487
+  },
+  "latency_ms_per_email": 22.18161656243226,
+  "robustness_detection_rate": {
+    "none": {
+      "no_defence": 0.9800613496932515,
+      "normalised": 0.9800613496932515
+    },
+    "homoglyph": {
+      "no_defence": 0.9992331288343558,
+      "normalised": 0.9800613496932515
+    },
+    "zero-width": {
+      "no_defence": 0.9984662576687117,
+      "normalised": 0.9800613496932515
+    },
+    "combined": {
+      "no_defence": 0.9992331288343558,
+      "normalised": 0.9800613496932515
+    }
+  }
+}

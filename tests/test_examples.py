@@ -12,6 +12,7 @@ CASES = {
     "suspicious_masked_link.eml": (True, {"link_text_mismatch", "raw_ip_link", "non_standard_port", "spf_fail"}),
     "suspicious_fake_reply.eml": (True, {"fake_reply_subject", "address_in_display_name", "reply_to_mismatch", "secrecy"}),
     "suspicious_attachment.eml": (True, {"executable_attachment", "double_extension"}),
+    "suspicious_prompt_injection.eml": (True, {"prompt_injection_instructions", "hidden_text", "raw_ip_link"}),
 }
 
 

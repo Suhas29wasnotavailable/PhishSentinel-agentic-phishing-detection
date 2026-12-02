@@ -91,8 +91,26 @@ def looks_like_raw_email(s):
     head = s[:3000]
     return bool(re.search(r"(?im)^from:\s.+$", head) and re.search(r"(?im)^(subject|to|received|message-id):\s", head))
 
+HIDDEN_STYLE_RE = re.compile(
+    r"(?is)<(\w+)\b[^>]*?(?:\bhidden\b|style\s*=\s*[\"'][^\"']*?(?:display\s*:\s*none|"
+    r"visibility\s*:\s*hidden|font-size\s*:\s*0(?:\.0+)?(?:px|pt|em|%)?\s*[;\"']|opacity\s*:\s*0(?:\.0+)?\s*[;\"']|"
+    r"mso-hide\s*:\s*all|max-height\s*:\s*0)[^\"']*[\"'])[^>]*>(.*?)</\1\s*>")
+
+
+def hidden_html_text(markup):
+    """Text a mail client renders invisibly: display:none, zero font size, zero opacity and the like.
+
+    Phishing kits hide text to poison spam filters, and since 2023 to address the *AI* reading the
+    email -- an instruction a human never sees is still in the context window of every LLM-based
+    triage tool. The reader sees nothing; the model sees everything.
+    """
+    return [re.sub(r"\s+", " ", html_to_text(m.group(2))).strip()
+            for m in HIDDEN_STYLE_RE.finditer(markup) if m.group(2).strip()]
+
+
 def parse_input(raw):
     headers, attachments, anchors, forms, body = None, [], [], [], raw
+    hidden = []
     if looks_like_raw_email(raw):
         msg = message_from_string(raw, policy=policy.default)
         from_name, from_addr = parseaddr(str(msg.get("From", "")))
@@ -115,10 +133,12 @@ def parse_input(raw):
                 texts.append(part.get_content())
             elif part.get_content_type() == "text/html":
                 forms += html_forms(part.get_content())
+                hidden += hidden_html_text(part.get_content())
                 htmls.append(html_to_text(part.get_content(), anchors))
         body = "\n".join(texts) or "\n".join(htmls)
         if headers["subject"]:
             body = headers["subject"] + "\n\n" + body
     norm, idx, obf = normalize_with_map(body)
     return {"body": body, "norm": norm, "idx": idx, "obfuscation": obf, "headers": headers,
-            "attachments": attachments, "anchors": anchors, "forms": forms, "urls": extract_urls(norm)}
+            "attachments": attachments, "anchors": anchors, "forms": forms, "urls": extract_urls(norm),
+            "hidden_text": [t for t in hidden if t]}

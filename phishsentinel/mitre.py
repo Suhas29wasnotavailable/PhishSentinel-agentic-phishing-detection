@@ -12,6 +12,8 @@ TECHNIQUES = {
     "T1598": "Phishing for Information",
     "T1598.003": "Phishing for Information: Spearphishing Link",
     "T1656": "Impersonation",
+    # MITRE ATLAS, the ATT&CK companion for attacks on AI systems
+    "AML.T0051.001": "LLM Prompt Injection: Indirect",
 }
 
 
@@ -20,4 +22,6 @@ def technique_name(tid):
 
 
 def technique_url(tid):
+    if tid.startswith("AML."):
+        return f"https://atlas.mitre.org/techniques/{tid}"
     return f"https://attack.mitre.org/techniques/{tid.replace('.', '/')}/"

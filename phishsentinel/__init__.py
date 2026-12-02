@@ -8,10 +8,14 @@ from .text import normalize, normalize_with_map, extract_urls, parse_input, regi
 from .forensics import (header_forensics, url_intel, content_forensics, brand_lookalike,
                         rule_logodds, sigmoid, analyze_signals)
 from .iocs import defang, extract_iocs
+from .injection import injection_signals, spotlight, SPOTLIGHT_INSTRUCTION
+from .conformal import ConformalClassifier, RiskControlledRouter
 
 __all__ = ["normalize", "normalize_with_map", "extract_urls", "parse_input", "registered_domain",
            "header_forensics", "url_intel", "content_forensics", "brand_lookalike",
-           "rule_logodds", "sigmoid", "analyze_signals", "defang", "extract_iocs"]
+           "rule_logodds", "sigmoid", "analyze_signals", "defang", "extract_iocs",
+           "injection_signals", "spotlight", "SPOTLIGHT_INSTRUCTION",
+           "ConformalClassifier", "RiskControlledRouter"]
 
 try:
     __version__ = _version("phishsentinel")
