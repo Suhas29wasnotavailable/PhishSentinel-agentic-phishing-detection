@@ -61,3 +61,41 @@ def test_router_refuses_to_auto_decide_when_the_data_cannot_certify_it():
     router = RiskControlledRouter(max_miss=0.001, max_false_alarm=0.001).fit(cal_p, cal_y)
     assert router.decide(0.5) == "escalate"
     assert router.low == 0.0
+
+
+def test_invalid_inputs_are_rejected():
+    with pytest.raises(ValueError):
+        ConformalClassifier(0.0)
+    with pytest.raises(ValueError):
+        ConformalClassifier(0.1).fit([0.9, 0.8], [1, 1])
+    with pytest.raises(RuntimeError):
+        ConformalClassifier(0.1).predict_set(0.5)
+    with pytest.raises(ValueError):
+        RiskControlledRouter().fit([0.9], [1])
+
+
+def test_too_little_data_includes_every_label():
+    cp = ConformalClassifier(0.01).fit([0.9, 0.1, 0.8], [1, 0, 1])
+    assert cp.predict_set(0.5) == {"phishing", "legitimate"}
+    assert cp.decide(0.5) == "escalate"
+
+
+def test_thresholds_read_back_the_decision_band():
+    cal_p, cal_y = synthetic(4000, 9)
+    cp = ConformalClassifier(0.05).fit(cal_p, cal_y)
+    low, high = cp.thresholds()
+    assert cp.decide(max(low - 0.01, 0.0)) == "legitimate"
+    assert cp.decide(min(high + 0.01, 1.0)) == "phishing"
+
+
+def test_binomial_bound_edge_cases():
+    assert binomial_upper(3, 0, 0.05) == 1.0
+    assert binomial_upper(10, 10, 0.05) == 1.0
+
+
+def test_router_decides_all_three_ways():
+    cal_p, cal_y = synthetic(6000, 10)
+    router = RiskControlledRouter(max_miss=0.05, max_false_alarm=0.05).fit(cal_p, cal_y)
+    assert router.decide(0.0) == "legitimate"
+    assert router.decide(1.0) == "phishing"
+    assert router.decide((router.low + router.high) / 2) == "escalate"

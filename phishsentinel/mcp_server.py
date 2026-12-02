@@ -122,7 +122,7 @@ def build_server():
     return server
 
 
-def main() -> None:
+def main() -> None:  # pragma: no cover - blocks on stdio; build_server() is what the tests cover
     build_server().run("stdio")
 
 
