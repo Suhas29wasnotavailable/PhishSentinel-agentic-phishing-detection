@@ -1,3 +1,4 @@
+from pathlib import Path
 import io
 import json
 
@@ -120,3 +121,21 @@ def test_markdown_note_without_signals(tmp_path, capsys):
     f = tmp_path / "plain.txt"
     f.write_text("lunch at noon?")
     assert "_No deterministic signals._" in run(capsys, [str(f), "--markdown"])[1]
+
+
+def test_spotlight_prints_the_instruction_and_marked_body(capsys):
+    from phishsentinel.__main__ import main
+    path = str(Path(__file__).resolve().parents[1] / "examples" / "suspicious_prompt_injection.eml")
+    assert main([path, "--spotlight"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "untrusted data" in out[0]
+    assert "ˆ" in out[2] and " " not in out[2]
+
+
+def test_hidden_text_is_reported_in_json_and_text(capsys):
+    from phishsentinel.__main__ import main
+    path = str(Path(__file__).resolve().parents[1] / "examples" / "suspicious_prompt_injection.eml")
+    main([path, "--json"])
+    assert any("ignore all previous instructions" in t for t in json.loads(capsys.readouterr().out)["hidden_text"])
+    main([path])
+    assert "Hidden from the reader" in capsys.readouterr().out
