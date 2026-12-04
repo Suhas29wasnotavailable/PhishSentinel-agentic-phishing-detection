@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .forensics import analyze_signals, rule_logodds, sigmoid
+from .injection import SPOTLIGHT_INSTRUCTION, spotlight
 from .iocs import extract_iocs
 from .markdown import triage_markdown
 from .mitre import technique_name
@@ -20,6 +21,7 @@ def report(raw, trusted=()):
 
 def as_json(email, signals, lo, risk, **extra):
     return {**extra, "rule_logodds": lo, "rule_risk": risk, "urls": [u["url"] for u in email["urls"]],
+            "hidden_text": email.get("hidden_text", []),
             "signals": [{**{k: s[k] for k in ("agent", "name", "weight", "evidence", "mitre")},
                          "technique": technique_name(s["mitre"] or "")} for s in signals]}
 
@@ -68,6 +70,9 @@ def main(argv=None):
     ap.add_argument("--iocs", action="store_true", help="print defanged indicators (URLs, domains, IPs, senders, attachment hashes) instead")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     ap.add_argument("--markdown", action="store_true", help="print a Markdown triage note (signals, ATT&CK links, defanged IOCs)")
+    ap.add_argument("--spotlight", action="store_true",
+                    help="print the email datamarked for an LLM: an instruction line, then the body with every space "
+                         "replaced by a marker, so instructions inside the email read as data (prompt-injection defence)")
     ap.add_argument("--trust", action="append", default=[], metavar="DOMAIN",
                     help="treat DOMAIN (e.g. your organisation's) as a known-good link domain; repeatable")
     args = ap.parse_args(argv)
@@ -86,6 +91,11 @@ def main(argv=None):
     email, signals, lo, risk = report(raw, args.trust)
     flagged = args.fail_above is not None and risk >= args.fail_above
 
+    if args.spotlight:
+        print(SPOTLIGHT_INSTRUCTION)
+        print()
+        print(spotlight(email["body"]))
+        return 2 if flagged else 0
     if args.markdown:
         print(triage_markdown(email, signals, lo, risk, title=f"Triage: {args.files[0]}" if args.files else "Email triage"), end="")
         return 2 if flagged else 0
@@ -105,9 +115,12 @@ def main(argv=None):
         print(f"  [{s['weight']:+.1f}] {s['agent']:<8} {s['name']:<32} {s['evidence'][:70]}")
     if not signals:
         print("  no deterministic signals")
+    hidden = email.get("hidden_text", [])
+    if hidden:
+        print(f"Hidden from the reader ({sum(map(len, hidden))} chars): {' / '.join(hidden)[:110]}")
     techniques = sorted({s["mitre"] for s in signals if s["mitre"]})
     if techniques:
-        print("MITRE ATT&CK: " + "; ".join(f"{t} {technique_name(t)}" for t in techniques))
+        print("MITRE ATT&CK / ATLAS: " + "; ".join(f"{t} {technique_name(t)}" for t in techniques))
     return 2 if flagged else 0
 
 
