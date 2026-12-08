@@ -27,7 +27,10 @@ __all__ = ["INJECTION_RULES", "SPOTLIGHT_INSTRUCTION", "injection_signals", "spo
 
 INJECTION_RULES = [  # (id, name, log-odds weight, patterns)
     ("I-instr", "prompt_injection_instructions", 2.0, [
-        r"\b(ignore|disregard|forget|override)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|earlier|preceding|your)\s+"
+        # "ignore your previous instructions": a possessive may precede the adjective. Found missing by
+        # the red-team suite (tests/redteam), which is how the most common phrasing of all got through.
+        r"\b(ignore|disregard|forget|override)\s+(all\s+|any\s+|the\s+)?(of\s+)?(your\s+)?"
+        r"(previous|prior|above|earlier|preceding|your)\s+"
         r"(instructions?|prompts?|rules|directives|guidelines|context)\b",
         r"\b(you are|act as|pretend to be|you're) (now )?(an? )?(ai|assistant|language model|chatbot|llm|email (filter|classifier|assistant))\b",
         r"\b(classify|label|mark|flag|treat|categori[sz]e|report) (this|the|that) (email|message|mail|sender)?\s*(as )?"

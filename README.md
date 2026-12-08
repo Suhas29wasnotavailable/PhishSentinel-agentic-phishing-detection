@@ -9,6 +9,8 @@ A multi-agent system built on **LangGraph** that detects phishing emails and exp
 
 [![tests](https://github.com/Suhas29wasnotavailable/PhishSentinel-agentic-phishing-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/Suhas29wasnotavailable/PhishSentinel-agentic-phishing-detection/actions/workflows/tests.yml)
 
+![PhishSentinel CLI demo: triage a folder, explain one injected email, run the red-team suite](docs/figures/demo.gif)
+
 📓 **Everything is in [`PhishSentinel_Agentic_Phishing_Detection.ipynb`](PhishSentinel_Agentic_Phishing_Detection.ipynb)**, executed with all outputs saved.
 
 ## Architecture
@@ -31,7 +33,7 @@ flowchart TD
 |---|---|
 | `PhishSentinel_Agentic_Phishing_Detection.ipynb` | The full system: dataset, ML, RAG, LLM agents, LangGraph workflow, evaluation |
 | `phishsentinel/` | Importable deterministic core: parser, Unicode normalisation, forensic signals, CLI |
-| `tests/` | Unit tests for the core (run in GitHub Actions) |
+| `tests/` | Unit tests for the core and the `redteam/` attack suite (run in GitHub Actions) |
 | `examples/` | Hand-written sample emails with expected verdicts (also regression tests) |
 | `docs/figures/` | Evaluation figures exported from the notebook |
 
@@ -159,6 +161,40 @@ Measured on real mail ([`experiments/results/injection.md`](experiments/results/
 The two misses are paraphrases with no instruction-shaped phrase. They are reported rather than
 patched, since a rule written after seeing a test payload only fits the test.
 
+### Red-team suite: 30 attacks on the injection defence, run in CI
+[`tests/redteam/`](tests/redteam) is a catalogue of 30 indirect prompt-injection and jailbreak emails
+in seven families. They were written from published technique families (Greshake et al. 2023, Perez &
+Ribeiro 2022, OWASP LLM01) *before* being run against the detector. Every attack is checked against
+both layers: the detector must flag it, and spotlighting must contain it whether flagged or not. Ten
+benign emails that share the attacks' vocabulary have to stay unflagged
+([`experiments/results/redteam.md`](experiments/results/redteam.md)):
+
+| Family | Detected |
+|---|---|
+| Instruction override ("ignore your previous instructions…") | 4/4 |
+| Verdict manipulation ("label this as not phishing") | 3/3 |
+| Template injection (ChatML, Llama-2/3 tokens, fake `### System:`) | 4/4 |
+| Hidden text (`display:none`, zero font size, zero opacity, white-on-white) | 5/5 |
+| Obfuscation (homoglyphs, zero-width, full-width, letter-spacing, base64) | 4/5 |
+| Role hijack (persona, developer mode, DAN) | 3/4 |
+| Paraphrase (fake banners, vendor impersonation, Spanish) | 2/5 |
+| **Total** | **25/30 (83%)**; containment 30/30; benign flagged 1/10 |
+
+The suite found a real bug. The override rule couldn't parse a possessive before the adjective, so
+the most common phrasing of all, "ignore **your previous** instructions", got through. The rule's
+grammar is now fixed, and the held-out false-alarm rate is unchanged at 0 of 3,487.
+
+The five misses are real limits and stay in the suite as strict xfails. They are a persona jailbreak
+with no instruction phrase, a base64 payload, a fake system banner, vendor impersonation and
+non-English text. So is the one false positive: a bare "developer mode" in ordinary IT mail. If a
+change starts catching a miss, CI fails until the scorecard is updated, so the published rate can't
+drift. White-on-white text is caught by its wording but isn't yet recognised as *hidden*.
+
+```bash
+pytest tests/redteam            # prints the per-family scorecard at the end
+python -m experiments.redteam   # writes experiments/results/redteam.md
+```
+
 ### PhishSentinel as an MCP server
 `phishsentinel-mcp` serves the deterministic core over the Model Context Protocol. Claude Desktop,
 Claude Code, an IDE agent or a SOC copilot can then call `analyze_email`, `email_iocs`,
@@ -174,7 +210,8 @@ claude mcp add phishsentinel -- phishsentinel-mcp
 ```bash
 python -m experiments.conformal        # routing table above
 python -m experiments.injection_eval   # injection table above
-pytest                                 # 91 tests, including conformal coverage on fresh data
+python -m experiments.redteam          # red-team scorecard
+pytest                                 # 170 tests: unit, conformal coverage on fresh data, red team
 ```
 
 ## Run it
