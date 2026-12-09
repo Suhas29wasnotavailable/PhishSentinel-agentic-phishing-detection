@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+### Added
+- `--spotlight`: print the email datamarked for an LLM, with the instruction to treat it as data.
+- Text hidden from the reader is shown in the ledger and included as `hidden_text` in `--json`.
+
 ## 0.5.0 – 2026-11-18
 ### Added
 - `phishsentinel.conformal`: Mondrian conformal prediction and a Learn-then-Test risk-controlled router (exact Clopper–Pearson bounds) for deciding which emails skip the LLM agents.

@@ -45,6 +45,7 @@ phishsentinel mail.eml --fail-above 0.8     # exit code 2 at or above the risk t
 phishsentinel mail.eml --iocs               # defanged URLs, domains, IPs, senders and attachment hashes
 phishsentinel mail.eml --markdown           # triage note to paste into a ticket
 phishsentinel mail.eml --trust example.org  # treat your own domain as known-good
+phishsentinel mail.eml --spotlight          # datamarked body + instruction, safe to paste into an LLM
 ```
 ```
 Rule-engine risk: 0.83  (log-odds +2.6)  ·  headers: no  ·  URLs: 1
