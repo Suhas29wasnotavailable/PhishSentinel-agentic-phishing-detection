@@ -2,8 +2,12 @@
 
 ## Unreleased
 ### Added
+- `tests/redteam/`: 30 prompt-injection and jailbreak attacks in seven families, run in CI against detection and spotlighting, with ten benign look-alike controls. Misses and false positives are strict xfails, and a per-family scorecard prints after every run (`python -m experiments.redteam` writes it to `experiments/results/redteam.md`).
 - `--spotlight`: print the email datamarked for an LLM, with the instruction to treat it as data.
 - Text hidden from the reader is shown in the ledger and included as `hidden_text` in `--json`.
+
+### Fixed
+- The injection rule missed "ignore your previous instructions" and similar: a possessive before the adjective broke the match. Found by the red-team suite. Held-out false alarms remain 0 of 3,487.
 
 ## 0.5.0 – 2026-11-18
 ### Added
