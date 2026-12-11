@@ -188,7 +188,7 @@ The five misses are real limits and stay in the suite as strict xfails. They are
 with no instruction phrase, a base64 payload, a fake system banner, vendor impersonation and
 non-English text. So is the one false positive: a bare "developer mode" in ordinary IT mail. If a
 change starts catching a miss, CI fails until the scorecard is updated, so the published rate can't
-drift. White-on-white text is caught by its wording but isn't yet recognised as *hidden*.
+drift.
 
 ```bash
 pytest tests/redteam            # prints the per-family scorecard at the end

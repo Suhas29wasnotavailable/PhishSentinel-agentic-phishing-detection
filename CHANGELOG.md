@@ -2,6 +2,7 @@
 
 ## Unreleased
 ### Added
+- Text in the same colour as the background declared on its element (white on white, `rgb()`/hex/named) is now extracted as hidden text. White text on a coloured or inherited background is deliberately not flagged, so legitimate buttons stay clean.
 - `tests/redteam/`: 30 prompt-injection and jailbreak attacks in seven families, run in CI against detection and spotlighting, with ten benign look-alike controls. Misses and false positives are strict xfails, and a per-family scorecard prints after every run (`python -m experiments.redteam` writes it to `experiments/results/redteam.md`).
 - `--spotlight`: print the email datamarked for an LLM, with the instruction to treat it as data.
 - Text hidden from the reader is shown in the ledger and included as `hidden_text` in `--json`.
