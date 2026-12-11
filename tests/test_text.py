@@ -72,3 +72,17 @@ def test_sentence_punctuation_is_not_part_of_the_url():
     urls = extract_urls("Go to https://example.org/reset! Or http://example.net/a? and https://example.com/b:")
     assert [u["url"] for u in urls] == ["https://example.org/reset", "http://example.net/a", "https://example.com/b"]
     assert extract_urls("https://example.org/search?q=1")[0]["url"] == "https://example.org/search?q=1"
+
+
+def test_text_in_its_background_colour_is_hidden():
+    from phishsentinel.text import hidden_html_text
+    for style in ("color:#fff;background:#ffffff", "color: white; background-color: #FFF",
+                  "color:rgb(255,255,255);background-color:white", "color:#000;background:black !important"):
+        assert hidden_html_text(f'<p>Hi</p><span style="{style}">secret</span>') == ["secret"], style
+
+
+def test_white_text_on_a_coloured_or_inherited_background_is_not_hidden():
+    from phishsentinel.text import hidden_html_text
+    for style in ("color:#fff;background:#0b5fff", "color:white", "background:#fff",
+                  "color:#fefefe;background:#fff", "color:var(--x);background:var(--x)"):
+        assert hidden_html_text(f'<a style="{style}">Pay now</a>') == [], style

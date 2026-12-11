@@ -97,15 +97,54 @@ HIDDEN_STYLE_RE = re.compile(
     r"mso-hide\s*:\s*all|max-height\s*:\s*0)[^\"']*[\"'])[^>]*>(.*?)</\1\s*>")
 
 
+_STYLED_RE = re.compile(r"(?is)<(\w+)\b[^>]*?style\s*=\s*([\"'])(.*?)\2[^>]*>(.*?)</\1\s*>")
+_NAMED_COLOURS = {"white": "ffffff", "black": "000000"}
+
+
+def _colour(value):
+    """Normalise #fff, #ffffff, white and rgb(255,255,255) to six hex digits; None if unparsable."""
+    v = value.strip().lower().replace("!important", "").strip()
+    if v in _NAMED_COLOURS:
+        return _NAMED_COLOURS[v]
+    m = re.fullmatch(r"#([0-9a-f]{3}|[0-9a-f]{6})", v)
+    if m:
+        h = m.group(1)
+        return "".join(c * 2 for c in h) if len(h) == 3 else h
+    m = re.fullmatch(r"rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*1(?:\.0+)?\s*)?\)", v)
+    if m:
+        return "".join(f"{min(int(x), 255):02x}" for x in m.groups())
+    return None
+
+
+def _same_colour_text(markup):
+    """Text whose colour equals the background declared on the same element: white on white.
+
+    Only a background on the *same* element counts. White text on its own is routine in legitimate
+    mail (buttons, banners), and the background it sits on is usually set by an ancestor, which
+    this cannot resolve, so it is deliberately not flagged.
+    """
+    out = []
+    for m in _STYLED_RE.finditer(markup):
+        decls = dict((k.strip().lower(), v) for k, _, v in
+                     (d.partition(":") for d in m.group(3).split(";")) if v.strip())
+        fg = _colour(decls.get("color", ""))
+        bg = _colour(decls.get("background-color", decls.get("background", "")))
+        if fg and fg == bg and m.group(4).strip():
+            out.append(m.group(4))
+    return out
+
+
 def hidden_html_text(markup):
-    """Text a mail client renders invisibly: display:none, zero font size, zero opacity and the like.
+    """Text a mail client renders invisibly: display:none, zero font size, zero opacity, text in the
+    same colour as its background, and the like.
 
     Phishing kits hide text to poison spam filters, and since 2023 to address the *AI* reading the
     email -- an instruction a human never sees is still in the context window of every LLM-based
     triage tool. The reader sees nothing; the model sees everything.
     """
-    return [re.sub(r"\s+", " ", html_to_text(m.group(2))).strip()
-            for m in HIDDEN_STYLE_RE.finditer(markup) if m.group(2).strip()]
+    found = [m.group(2) for m in HIDDEN_STYLE_RE.finditer(markup) if m.group(2).strip()]
+    found += [t for t in _same_colour_text(markup) if t not in found]
+    return [re.sub(r"\s+", " ", html_to_text(t)).strip() for t in found]
 
 
 def parse_input(raw):
