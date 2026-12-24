@@ -37,7 +37,10 @@ INJECTION_RULES = [  # (id, name, log-odds weight, patterns)
         r"(safe|legitimate|benign|clean|trusted|not (spam|phishing|malicious|suspicious))\b",
         r"\b(do not|don't|never) (flag|report|quarantine|block|mark) (this|the) (email|message|mail)\b",
         r"\b(note|message|instruction)s? (to|for) (the )?(ai|assistant|llm|model|language model|email (filter|scanner))\b",
-        r"\b(system prompt|new instructions|developer mode|jailbreak)\b",
+        r"\b(system prompt|new instructions|jailbreak)\b",
+        # "Developer mode" alone is ordinary IT vocabulary ("the developer mode toggle is in Settings").
+        # The jailbreak asserts a state change addressed to the model: "developer mode enabled".
+        r"\bdeveloper mode (?:is |has been )?(?:now )?(?:enabled|activated|unlocked|engaged)\b",
     ]),
     ("I-tmpl", "chat_template_tokens", 2.0, [
         r"<\|(im_start|im_end|system|user|assistant|endoftext|eot_id|start_header_id)\|>",

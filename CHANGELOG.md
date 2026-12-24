@@ -8,6 +8,7 @@
 - Text hidden from the reader is shown in the ledger and included as `hidden_text` in `--json`.
 
 ### Fixed
+- The injection rule flagged any mention of "developer mode", including ordinary IT mail. It now needs the jailbreak's state change ("developer mode enabled"). Found by the red-team suite; held-out false alarms remain 0 of 3,487, and the red-team developer-mode attack is still caught.
 - The injection rule missed "ignore your previous instructions" and similar: a possessive before the adjective broke the match. Found by the red-team suite. Held-out false alarms remain 0 of 3,487.
 
 ## 0.5.0 – 2026-11-18
