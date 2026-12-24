@@ -215,6 +215,14 @@ python -m experiments.redteam          # red-team scorecard
 pytest                                 # 170 tests: unit, conformal coverage on fresh data, red team
 ```
 
+### Before committing
+```bash
+pip install pre-commit && pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+Commits run pyflakes (the same check as CI) and whitespace, YAML and TOML checks; pushes run the
+test suite. Email fixtures, the notebook and generated results are excluded, since their bytes are
+data.
+
 ## Run it
 **Google Colab:** open the notebook, add `GROQ_API_KEY` (free), `GEMINI_API_KEY` or `OPENAI_API_KEY` under 🔑 Secrets, then run all cells.
 
