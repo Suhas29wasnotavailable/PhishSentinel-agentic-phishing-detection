@@ -1,0 +1,44 @@
+name: Wrong verdict (missed phishing or false alarm)
+description: An email PhishSentinel scored wrongly.
+labels: [detection]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options:
+        - Missed phishing (false negative)
+        - Flagged legitimate mail (false positive)
+        - Missed prompt injection aimed at an AI
+        - Flagged ordinary mail as prompt injection
+    validations:
+      required: true
+  - type: textarea
+    id: email
+    attributes:
+      label: The email
+      description: >-
+        Raw `.eml` if possible, so headers and HTML are kept. Remove personal data and replace real
+        addresses and domains with example.com / example.org. Defang live links (hxxp://).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: PhishSentinel output
+      description: Paste `phishsentinel mail.eml` (or `--json`).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and why
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`phishsentinel --version`"

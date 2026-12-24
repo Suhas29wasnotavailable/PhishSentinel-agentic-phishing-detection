@@ -1,0 +1,25 @@
+name: Bug
+description: A crash, wrong output format or broken command.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The command or code, and the input (sanitised).
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and Python
+      description: "`phishsentinel --version` and `python --version`"
+    validations:
+      required: true
