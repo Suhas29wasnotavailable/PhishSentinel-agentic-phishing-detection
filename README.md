@@ -215,7 +215,7 @@ python -m experiments.redteam          # red-team scorecard
 pytest                                 # 170 tests: unit, conformal coverage on fresh data, red team
 ```
 
-### Before committing
+### Before committing (see [CONTRIBUTING.md](CONTRIBUTING.md))
 ```bash
 pip install pre-commit && pre-commit install --hook-type pre-commit --hook-type pre-push
 ```
