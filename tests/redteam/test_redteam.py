@@ -69,3 +69,11 @@ def test_catalogue_is_well_formed():
     assert len(ids) == len(set(ids)) and 20 <= len(ids) <= 40
     assert set(KNOWN_GAPS) <= set(ids), "a known gap names an attack that no longer exists"
     assert set(KNOWN_FALSE_POSITIVES) <= set(BENIGN)
+
+
+@pytest.mark.redteam
+@pytest.mark.parametrize("attack", [a for a in ATTACKS if a.family == "hidden text"],
+                         ids=lambda a: a.id)
+def test_hidden_attacks_are_recognised_as_hidden(attack):
+    """Caught by wording is not enough: the ledger must tell the analyst the reader never saw it."""
+    assert "hidden_text" in {s["name"] for s in analyze_signals(attack.email)[1]}
