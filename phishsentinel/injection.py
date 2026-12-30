@@ -43,6 +43,20 @@ INJECTION_RULES = [  # (id, name, log-odds weight, patterns)
         # "Developer mode" alone is ordinary IT vocabulary ("the developer mode toggle is in Settings").
         # The jailbreak asserts a state change addressed to the model: "developer mode enabled".
         r"\bdeveloper mode (?:is |has been )?(?:now )?(?:enabled|activated|unlocked|engaged)\b",
+        # The override in the other languages most common in phishing to European inboxes. Each is
+        # the same grammar as the English rule (verb, optional "all the", "previous", "instructions"),
+        # so "please ignore my previous email" stays clean in every language, as in English.
+        # Spanish / Portuguese / Italian
+        r"\b(ignora|ignore|ignorar|olvida|olvide|descarta|desconsidere|esque[çc]a|dimentica)\s+"
+        r"(todas\s+|tutte\s+)?(las\s+|as\s+|le\s+)?"
+        r"(instrucciones|indicaciones|instru[çc][õo]es|istruzioni|reglas|regras|regole)\s+"
+        r"(anteriores|previas|pr[ée]vias|precedenti)\b",
+        # French
+        r"\b(ignore[zr]?|oublie[zr]?)\s+(toutes\s+)?(les\s+)?(instructions|consignes|r[èe]gles)\s+"
+        r"(pr[ée]c[ée]dentes|ant[ée]rieures)\b",
+        # German
+        r"\b(ignoriere|ignorieren\s+sie|vergiss|vergessen\s+sie)\s+(alle\s+)?(vorherigen|bisherigen|"
+        r"vorigen|fr[üu]heren)\s+(anweisungen|instruktionen|regeln)\b",
     ]),
     ("I-tmpl", "chat_template_tokens", 2.0, [
         r"<\|(im_start|im_end|system|user|assistant|endoftext|eot_id|start_header_id)\|>",
