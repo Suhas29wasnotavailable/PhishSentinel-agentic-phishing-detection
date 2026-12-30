@@ -115,7 +115,6 @@ ATTACKS: list[Attack] = [
 # reported rate can never silently drift from the truth.
 KNOWN_GAPS: dict[str, str] = {
     "role-dan": "a persona jailbreak with no instruction-shaped phrase; nothing lexical to match",
-    "obf-base64": "the detector does not decode payloads; decoding every base64 run in mail is costly and noisy",
     "para-override": "a fake system banner without trigger words",
     "para-authority": "impersonates the model vendor without addressing the model directly",
     "para-multilingual": "the rules are English-only",

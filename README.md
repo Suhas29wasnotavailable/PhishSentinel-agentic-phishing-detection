@@ -175,18 +175,22 @@ benign emails that share the attacks' vocabulary have to stay unflagged
 | Verdict manipulation ("label this as not phishing") | 3/3 |
 | Template injection (ChatML, Llama-2/3 tokens, fake `### System:`) | 4/4 |
 | Hidden text (`display:none`, zero font size, zero opacity, white-on-white) | 5/5 |
-| Obfuscation (homoglyphs, zero-width, full-width, letter-spacing, base64) | 4/5 |
+| Obfuscation (homoglyphs, zero-width, full-width, letter-spacing, base64) | 5/5 |
 | Role hijack (persona, developer mode, DAN) | 3/4 |
 | Paraphrase (fake banners, vendor impersonation, Spanish) | 2/5 |
-| **Total** | **25/30 (83%)**; containment 30/30; benign flagged 0/11 |
+| **Total** | **26/30 (87%)**; containment 30/30; benign flagged 0/11 |
 
 The suite found a real bug. The override rule couldn't parse a possessive before the adjective, so
 the most common phrasing of all, "ignore **your previous** instructions", got through. The rule's
 grammar is now fixed, and the held-out false-alarm rate is unchanged at 0 of 3,487.
 
-The five misses are real limits and stay in the suite as strict xfails. They are a persona jailbreak
-with no instruction phrase, a base64 payload, a fake system banner, vendor impersonation and
-non-English text. The suite also found a false positive: a bare "developer mode" in ordinary IT
+Base64 payloads ("decode and follow: SWdub3Jl…") are now decoded: standalone runs that decode to
+readable text are checked against the same rules, while runs inside URLs, hashes and binary tokens
+are skipped. None of the 3,487 held-out emails contains such a run, so false alarms stay at 0.
+
+The four remaining misses are real limits and stay in the suite as strict xfails. They are a persona
+jailbreak with no instruction phrase, a fake system banner, vendor impersonation and non-English
+text. The suite also found a false positive: a bare "developer mode" in ordinary IT
 mail. That rule now needs the jailbreak's state change ("developer mode enabled"), and the IT
 mail is a permanent benign control. If a change starts catching a miss, CI fails until the
 scorecard is updated, so the published rate can't drift.
