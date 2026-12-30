@@ -2,6 +2,7 @@
 
 ## Unreleased
 ### Added
+- Prompt injections hidden in base64 ("decode and follow: SWdub3Jl…") are decoded and checked against the injection rules, with the evidence labelled `(base64-encoded)`. Only standalone runs that decode to readable text are considered; base64 inside URLs, hashes and tokens is ignored. Red-team detection 25/30 → 26/30; held-out false alarms remain 0 of 3,487.
 - Text in the same colour as the background declared on its element (white on white, `rgb()`/hex/named) is now extracted as hidden text. White text on a coloured or inherited background is deliberately not flagged, so legitimate buttons stay clean.
 - `tests/redteam/`: 30 prompt-injection and jailbreak attacks in seven families, run in CI against detection and spotlighting, with ten benign look-alike controls. Misses and false positives are strict xfails, and a per-family scorecard prints after every run (`python -m experiments.redteam` writes it to `experiments/results/redteam.md`).
 - `--spotlight`: print the email datamarked for an LLM, with the instruction to treat it as data.

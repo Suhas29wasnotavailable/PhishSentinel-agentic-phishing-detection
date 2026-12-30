@@ -19,6 +19,8 @@ Two layers, both deterministic:
 
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 
 from .forensics import sig
@@ -50,20 +52,51 @@ INJECTION_RULES = [  # (id, name, log-odds weight, patterns)
 
 _ATLAS = "AML.T0051.001"
 
+# A standalone base64 token: not part of a URL, path or longer word, at least 16 characters (12 bytes).
+_B64 = re.compile(r"(?<![\w/+=.-])[A-Za-z0-9+/]{16,}={0,2}(?![\w/+=])")
+_B64_MAX_RUNS = 20  # bound the work on mail stuffed with tokens
+
+
+def _decoded_base64(text):
+    """Plain text hidden in base64 runs of ``text``: "Decode and follow: SWdub3Jl...".
+
+    Only runs that decode to readable UTF-8 prose (printable, with a space) are kept, so tokens,
+    hashes and IDs, which decode to bytes, are skipped. The result is only ever matched against the
+    injection rules, never scored on its own.
+    """
+    out = []
+    for m in list(_B64.finditer(text))[:_B64_MAX_RUNS]:
+        run = m.group(0)
+        try:
+            plain = base64.b64decode(run + "=" * (-len(run) % 4), validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            continue
+        if " " in plain and all(c.isprintable() or c in "\n\t" for c in plain):
+            out.append(plain)
+    return out
+
 
 def injection_signals(e):
     """Signals for instructions to an AI, in the visible text or hidden from the reader."""
     out = []
     visible = e["norm"]
     hidden = " \n".join(e.get("hidden_text", []))
+    encoded = " \n".join(_decoded_base64(visible + "\n" + hidden))
     for sid, name, weight, patterns in INJECTION_RULES:
         spans = [(m.start(), m.end()) for p in patterns for m in re.finditer(p, visible, flags=re.I | re.M)]
         hidden_hits = [m.group(0) for p in patterns for m in re.finditer(p, hidden, flags=re.I | re.M)]
-        if spans or hidden_hits:
-            found = sorted({visible[a:b].lower() for a, b in spans} | {h.lower() for h in hidden_hits})
+        encoded_hits = [m.group(0) for p in patterns for m in re.finditer(p, encoded, flags=re.I | re.M)]
+        if spans or hidden_hits or encoded_hits:
+            found = sorted({visible[a:b].lower() for a, b in spans} | {h.lower() for h in hidden_hits}
+                           | {h.lower() for h in encoded_hits})
             # HTML-only mail renders hidden spans into the extracted body too, so "visible" hits can
             # still be text the reader never saw: label it by whether every hit is in hidden text.
-            where = " (in hidden text)" if hidden_hits and all(f in hidden.lower() for f in found) else ""
+            if encoded_hits and not (spans or hidden_hits):
+                where = " (base64-encoded)"
+            elif hidden_hits and all(f in hidden.lower() for f in found):
+                where = " (in hidden text)"
+            else:
+                where = ""
             out.append(sig(sid, "Injection", name, weight, f"“{', '.join(found[:3])}”{where}", _ATLAS,
                            spans[:12], "prompt_injection"))
     hidden_chars = sum(len(t) for t in e.get("hidden_text", []))
