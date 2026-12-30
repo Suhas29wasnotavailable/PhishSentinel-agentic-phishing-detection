@@ -1,0 +1,40 @@
+name: Live demo
+
+# Publishes web/index.html to GitHub Pages with the phishsentinel package and the example emails
+# beside it. The page runs the package unchanged in the browser with Pyodide, so the demo is always
+# the code on main.
+on:
+  push:
+    branches: [main]
+    paths: [web/**, phishsentinel/**, examples/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/phishsentinel _site/examples
+          cp web/index.html _site/
+          cp phishsentinel/*.py _site/phishsentinel/
+          cp examples/*.eml _site/examples/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

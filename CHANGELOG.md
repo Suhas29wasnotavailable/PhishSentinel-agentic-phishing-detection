@@ -2,6 +2,7 @@
 
 ## Unreleased
 ### Added
+- Live demo on GitHub Pages (`web/index.html`): the package runs unchanged in the browser with Pyodide, with the six example emails one click away. `.github/workflows/pages.yml` redeploys it on every push to `main` that touches the package, examples or page.
 - The instruction-override rule reads Spanish, French, German, Portuguese and Italian ("ignora todas las instrucciones anteriores", "ignoriere alle vorherigen Anweisungen"…). Four new red-team attacks and six non-English benign look-alikes ("por favor ignora mi correo anterior") test it. Red-team detection 26/30 → 31/34, benign 0/17; held-out false alarms remain 0 of 3,487.
 - Prompt injections hidden in base64 ("decode and follow: SWdub3Jl…") are decoded and checked against the injection rules, with the evidence labelled `(base64-encoded)`. Only standalone runs that decode to readable text are considered; base64 inside URLs, hashes and tokens is ignored. Red-team detection 25/30 → 26/30; held-out false alarms remain 0 of 3,487.
 - Text in the same colour as the background declared on its element (white on white, `rgb()`/hex/named) is now extracted as hidden text. White text on a coloured or inherited background is deliberately not flagged, so legitimate buttons stay clean.

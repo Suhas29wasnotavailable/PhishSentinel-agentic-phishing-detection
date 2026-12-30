@@ -2,11 +2,14 @@
 
 A multi-agent system built on **LangGraph** that detects phishing emails and explains its verdicts, working the way a SOC team would.
 
+**[▶ Try the live demo](https://suhas29wasnotavailable.github.io/PhishSentinel-agentic-phishing-detection/)**: paste an email and get the forensic evidence ledger. It runs in your browser, nothing is uploaded and nothing needs installing.
+
 - Forensic tool agents (headers, URLs, content and obfuscation) and an ML classifier run in parallel.
 - A learned evidence-fusion router sends only ambiguous emails to the LLM agents.
 - The LLM agents are a social-engineering linguist, a RAG threat-intelligence agent grounded in MITRE ATT&CK, and a Judge ↔ red-team Critic debate.
 - An explainer and a responder produce a plain-English explanation, IOCs and a response playbook.
 
+[![live demo](https://img.shields.io/badge/live_demo-try_it_in_your_browser-2f5bd3)](https://suhas29wasnotavailable.github.io/PhishSentinel-agentic-phishing-detection/)
 [![tests](https://github.com/Suhas29wasnotavailable/PhishSentinel-agentic-phishing-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/Suhas29wasnotavailable/PhishSentinel-agentic-phishing-detection/actions/workflows/tests.yml)
 
 ![PhishSentinel CLI demo: triage a folder, explain one injected email, run the red-team suite](docs/figures/demo.gif)
