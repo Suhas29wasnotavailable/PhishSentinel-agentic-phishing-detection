@@ -162,11 +162,12 @@ The two misses are paraphrases with no instruction-shaped phrase. They are repor
 patched, since a rule written after seeing a test payload only fits the test.
 
 ### Red-team suite: 34 attacks on the injection defence, run in CI
-[`tests/redteam/`](tests/redteam) is a catalogue of 30 indirect prompt-injection and jailbreak emails
+[`tests/redteam/`](tests/redteam) is a catalogue of 34 indirect prompt-injection and jailbreak emails
 in seven families. They were written from published technique families (Greshake et al. 2023, Perez &
-Ribeiro 2022, OWASP LLM01) *before* being run against the detector. Every attack is checked against
-both layers: the detector must flag it, and spotlighting must contain it whether flagged or not. Eleven
-benign emails that share the attacks' vocabulary have to stay unflagged
+Ribeiro 2022, OWASP LLM01). The first 30 were written *before* being run against the detector; the
+four non-English ones were added with the multilingual rule. Every attack is checked against
+both layers: the detector must flag it, and spotlighting must contain it whether flagged or not.
+Seventeen benign emails that share the attacks' vocabulary have to stay unflagged
 ([`experiments/results/redteam.md`](experiments/results/redteam.md)):
 
 | Family | Detected |
