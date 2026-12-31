@@ -1,9 +1,9 @@
 """Deterministic forensic tool agents: header, URL and content signals in log-odds."""
 import math
 import re
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import parse_qs
 
-from .text import normalize, registered_domain
+from .text import normalize, registered_domain, safe_urlparse, url_hostname
 
 
 BRANDS = {"paypal": ["paypal.com"], "microsoft": ["microsoft.com", "microsoftonline.com", "office.com", "live.com", "outlook.com"],
@@ -131,7 +131,9 @@ def url_intel(e):
             out.append(sig("U-look", "URL", f"brand_lookalike_{la[1]}", 2.2, f"{host} imitates {la[0]}", "T1583.001", sp, "url"))
         if "@" in u["url"].split("//")[-1].split("/")[0]:
             out.append(sig("U-at", "URL", "at_symbol_in_url", 1.5, u["url"], "T1566.002", sp, "url"))
-        parsed = urlparse(u["url"] if u["url"].lower().startswith("http") else "http://" + u["url"])
+        parsed = safe_urlparse(u["url"] if u["url"].lower().startswith("http") else "http://" + u["url"])
+        if parsed is None:
+            continue
         try:
             port = parsed.port
         except ValueError:
@@ -140,12 +142,12 @@ def url_intel(e):
             out.append(sig("U-port", "URL", "non_standard_port", 0.6, f"port {port} in {u['url']}", "T1566.002", sp, "url"))
         q = parse_qs(parsed.query)
         if "redirect_uri" in q and "scope" in q:
-            redir = registered_domain(urlparse(q["redirect_uri"][0]).hostname or "")
+            redir = registered_domain(url_hostname(q["redirect_uri"][0]))
             if redir not in known:
                 out.append(sig("U-oauth", "URL", "oauth_consent_abuse", 2.5, f"OAuth grant ({q['scope'][0][:60]}) redirecting to {redir}", "T1528", sp, "url"))
     for a in e.get("anchors", []):
         shown = re.search(r"(?i)\b(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})\b", a["text"])
-        target = urlparse(a["href"] if "//" in a["href"] else "http://" + a["href"]).hostname or ""
+        target = url_hostname(a["href"] if "//" in a["href"] else "http://" + a["href"])
         if shown and target and registered_domain(shown.group(1)) != registered_domain(target):
             out.append(sig("U-mask", "URL", "link_text_mismatch", 2.0,
                            f"link text shows {shown.group(1)} but points to {target}", "T1566.002", [], "url"))

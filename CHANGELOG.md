@@ -11,6 +11,7 @@
 - Text hidden from the reader is shown in the ledger and included as `hidden_text` in `--json`.
 
 ### Fixed
+- A link containing an unclosed `[` (`http://[::1]:8080/…`, `http://[bad/…`), in the body, an HTML `href` or an OAuth `redirect_uri`, crashed the analysis with `ValueError: Invalid IPv6 URL`, so one malformed link hid every other signal in the email. Such links are now skipped.
 - The injection rule flagged any mention of "developer mode", including ordinary IT mail. It now needs the jailbreak's state change ("developer mode enabled"). Found by the red-team suite; held-out false alarms remain 0 of 3,487, and the red-team developer-mode attack is still caught.
 - The injection rule missed "ignore your previous instructions" and similar: a possessive before the adjective broke the match. Found by the red-team suite. Held-out false alarms remain 0 of 3,487.
 
