@@ -208,3 +208,15 @@ def test_brand_display_name_from_another_domain_is_spoofing():
 def test_malformed_punycode_and_port_do_not_crash():
     assert brand_lookalike("xn--a-.example") is None
     assert "non_standard_port" not in names("see http://example.org:99999/x")
+
+
+
+def test_a_malformed_link_does_not_stop_the_analysis():
+    # urlparse raises "Invalid IPv6 URL" on an unclosed "[". The body is attacker-written, so one such
+    # link used to crash the analysis and hide every other signal in the email.
+    for bad in ("http://[::1]:8080/login", "http://[bad/login",
+                "http://example.org/x?redirect_uri=http://[x&scope=mail"):
+        found = names(f"From: a@example.org\nSubject: Hi\n\nvisit {bad} or http://paypa1-login.xyz/verify")
+        assert "risky_tld" in found, bad
+    found = names(html_email('<a href="http://[broken">www.paypal.com</a> see http://paypa1-login.xyz/a'))
+    assert "risky_tld" in found

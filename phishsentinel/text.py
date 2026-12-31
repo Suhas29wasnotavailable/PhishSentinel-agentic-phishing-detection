@@ -49,6 +49,23 @@ def registered_domain(host):
         return ".".join(parts[-3:])
     return ".".join(parts[-2:])
 
+def safe_urlparse(url):
+    """``urlparse``, or None for a URL it rejects (an unclosed ``[`` raises "Invalid IPv6 URL").
+    Mail is attacker-written, so one malformed link must not stop the whole analysis."""
+    try:
+        return urlparse(url)
+    except ValueError:
+        return None
+
+
+def url_hostname(url):
+    parsed = safe_urlparse(url)
+    try:
+        return (parsed.hostname or "").lower() if parsed else ""
+    except ValueError:
+        return ""
+
+
 def extract_urls(norm_text):
     found, seen = [], set()
     for rx in (URL_RE, SPACED_URL_RE):
@@ -57,12 +74,12 @@ def extract_urls(norm_text):
                 continue
             url = re.sub(r"\s+", "", m.group(0)).rstrip(".,;:!?")
             full = url if url.lower().startswith("http") else "http://" + url
-            host = (urlparse(full).hostname or "").lower()
+            host = url_hostname(full)
             if "." not in host:
                 continue
             seen.add((m.start(), m.end()))
             found.append({"url": url, "host": host, "domain": registered_domain(host),
-                          "scheme": urlparse(full).scheme if url.lower().startswith("http") else "", "span": (m.start(), m.end())})
+                          "scheme": safe_urlparse(full).scheme if url.lower().startswith("http") else "", "span": (m.start(), m.end())})
     return found
 
 ANCHOR_RE = re.compile(r"(?is)<a\b[^>]*?\bhref\s*=\s*[\"']?([^\"'\s>]+)[^>]*>(.*?)</a\s*>")
