@@ -110,6 +110,9 @@ def header_forensics(e):
             out.append(sig("A-formx", "Header", "embedded_form", 1.0, f"HTML form submitting to {f['action']}", "T1598.003"))
     return out
 
+SCRIPT_HREF_RE = re.compile(r"(?i)\s*(javascript|vbscript|data)\s*:")
+
+
 def url_intel(e):
     out, urls = [], e["urls"]
     known = LEGIT_DOMAINS | e.get("trusted", set())
@@ -145,15 +148,28 @@ def url_intel(e):
             redir = registered_domain(url_hostname(q["redirect_uri"][0]))
             if redir not in known:
                 out.append(sig("U-oauth", "URL", "oauth_consent_abuse", 2.5, f"OAuth grant ({q['scope'][0][:60]}) redirecting to {redir}", "T1528", sp, "url"))
+    untrusted_target = False  # a link whose real target is not a known domain
     for a in e.get("anchors", []):
         shown = re.search(r"(?i)\b(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})\b", a["text"])
+        script = SCRIPT_HREF_RE.match(a["href"])
+        if script:
+            # Not a web page at all: clicking runs code or renders an attacker-built page inline.
+            label = f"link text shows {shown.group(1)}" if shown else "a link"
+            out.append(sig("U-script", "URL", "script_or_data_link", 2.5,
+                           f"{label} but runs a {script.group(1).lower()}: URL", "T1204.001", [], "url"))
+            untrusted_target = True
+            continue
         target = url_hostname(a["href"] if "//" in a["href"] else "http://" + a["href"])
+        if target and registered_domain(target) not in known:
+            untrusted_target = True
         if shown and target and registered_domain(shown.group(1)) != registered_domain(target):
             out.append(sig("U-mask", "URL", "link_text_mismatch", 2.0,
                            f"link text shows {shown.group(1)} but points to {target}", "T1566.002", [], "url"))
     if len(urls) >= 6:
         out.append(sig("U-many", "URL", "many_links", 0.3, f"{len(urls)} links in message", None))
-    if urls and all(u["domain"] in known for u in urls):
+    # The credit needs the links' real targets to be known too: a link showing "www.paypal.com" that
+    # runs javascript: leaves only paypal.com among the visible URLs.
+    if urls and not untrusted_target and all(u["domain"] in known for u in urls):
         out.append(sig("U-trust", "URL", "links_to_known_brands_only", -0.6, ", ".join(sorted({u['domain'] for u in urls}))))
     return out
 

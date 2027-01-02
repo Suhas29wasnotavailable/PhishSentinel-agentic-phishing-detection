@@ -82,7 +82,7 @@ def extract_urls(norm_text):
                           "scheme": safe_urlparse(full).scheme if url.lower().startswith("http") else "", "span": (m.start(), m.end())})
     return found
 
-ANCHOR_RE = re.compile(r"(?is)<a\b[^>]*?\bhref\s*=\s*[\"']?([^\"'\s>]+)[^>]*>(.*?)</a\s*>")
+ANCHOR_RE = re.compile(r"(?is)<a\b[^>]*?\bhref\s*=\s*[\"']?\s*([^\"'\s>]+)[^>]*>(.*?)</a\s*>")
 
 def html_to_text(markup, anchors=None):
     """Strip tags but keep each link's href next to its text, so the URL agent still sees link targets.
