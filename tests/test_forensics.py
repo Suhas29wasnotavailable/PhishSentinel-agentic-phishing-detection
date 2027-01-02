@@ -220,3 +220,20 @@ def test_a_malformed_link_does_not_stop_the_analysis():
         assert "risky_tld" in found, bad
     found = names(html_email('<a href="http://[broken">www.paypal.com</a> see http://paypa1-login.xyz/a'))
     assert "risky_tld" in found
+
+
+def test_a_script_or_data_link_behind_brand_text_is_flagged_and_earns_no_trust():
+    # Only the link text ("www.paypal.com") is a visible URL, so this used to earn the known-brands
+    # credit, and the mismatch warning fired only by accident ("points to javascript").
+    for href in ("javascript:alert(1)", " JavaScript:void(0)", "javascript&#58;x",
+                 "data:text/html;base64,PHNjcmlwdD4=", "vbscript:msgbox"):
+        found = names(html_email(f"<a href='{href}'>www.paypal.com</a>"))
+        assert "script_or_data_link" in found, href
+        assert "links_to_known_brands_only" not in found, href
+        assert "link_text_mismatch" not in found, href
+
+
+def test_a_genuine_brand_link_still_earns_the_known_brands_credit():
+    found = names(html_email('<a href="https://www.paypal.com/signin">www.paypal.com</a>'))
+    assert "links_to_known_brands_only" in found
+    assert "script_or_data_link" not in found
