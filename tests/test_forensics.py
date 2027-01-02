@@ -237,3 +237,18 @@ def test_a_genuine_brand_link_still_earns_the_known_brands_credit():
     found = names(html_email('<a href="https://www.paypal.com/signin">www.paypal.com</a>'))
     assert "links_to_known_brands_only" in found
     assert "script_or_data_link" not in found
+
+
+def test_raw_ip_links_are_flagged_in_every_form_a_browser_opens():
+    # All of these open 192.168.10.5 (or an IPv6 host); only the dotted quad used to be flagged.
+    for url in ("http://192.168.10.5/login", "http://3232238085/login", "http://0xC0A80A05/login",
+                "http://0300.0250.012.05/login", "http://[2001:db8::1]/login", "http://[2001:db8::1]:8080/x"):
+        assert "raw_ip_link" in names(f"From: a@example.org\nSubject: Hi\n\nsign in at {url} today"), url
+
+
+def test_ip_host_decodes_obfuscated_addresses_and_rejects_names():
+    from phishsentinel.text import ip_host
+    assert ip_host("3232238085") == ip_host("0xC0A80A05") == ip_host("0300.0250.012.05") == "192.168.10.5"
+    assert ip_host("[2001:db8::1]") == "2001:db8::1"
+    for host in ("example.com", "999.1.1.1", "08.1.1.1", "0x", "a.b.c.d", "4294967296"):
+        assert ip_host(host) is None, host

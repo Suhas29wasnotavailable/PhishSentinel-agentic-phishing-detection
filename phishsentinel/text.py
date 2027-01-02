@@ -1,5 +1,6 @@
 """Email parsing, Unicode normalisation and URL extraction (the Parser agent)."""
 import hashlib
+import ipaddress
 import re
 import unicodedata
 from email import message_from_string, policy
@@ -33,7 +34,7 @@ def normalize_with_map(s):
 def normalize(s):
     return normalize_with_map(s)[0]
 
-URL_RE = re.compile(r"(?i)\b(?:https?://|www\.)[^\s<>\"')\]]+")
+URL_RE = re.compile(r"(?i)\bhttps?://\[[0-9a-f:.]+\][^\s<>\"')\]]*|\b(?:https?://|www\.)[^\s<>\"')\]]+")
 SPACED_URL_RE = re.compile(r"(?i)\b(?:https?\s*:\s*/\s*/\s*|www\s*\.\s*)[a-z0-9-]+(?:\s*\.\s*[a-z0-9-]+)+(?:\s*/\s*[\w\-.?=&%~]+)*")
 MULTI_TLDS = {  # common two-label public suffixes (a small subset of the Public Suffix List)
     "co.uk", "org.uk", "ac.uk", "gov.uk", "co.in", "net.in", "org.in", "ac.in", "gov.in", "edu.in", "com.au", "net.au",
@@ -48,6 +49,38 @@ def registered_domain(host):
     if len(parts) >= 3 and ".".join(parts[-2:]) in MULTI_TLDS:
         return ".".join(parts[-3:])
     return ".".join(parts[-2:])
+
+def ip_host(host):
+    """The dotted address if ``host`` is an IP literal in any form a browser accepts, else None.
+
+    Browsers resolve inet_aton forms as well as dotted quads: ``3232238341``, ``0xC0A80A05`` and
+    ``0300.0250.012.05`` all open 192.168.10.5, which phishing uses to hide a raw IP. IPv6 literals
+    are returned as given."""
+    host = host.strip("[]").lower()
+    if ":" in host:
+        try:
+            return str(ipaddress.IPv6Address(host))
+        except ValueError:
+            return None
+    parts = host.split(".")
+    if not 1 <= len(parts) <= 4:
+        return None
+    nums = []
+    for p in parts:
+        try:
+            nums.append(int(p, 16) if p.startswith("0x") else int(p, 8) if len(p) > 1 and p.startswith("0") else int(p))
+        except ValueError:
+            return None
+    # inet_aton: the last part fills the remaining bytes (a.b.c.d, a.b.cd, a.bcd, abcd)
+    limits = [256] * (len(nums) - 1) + [256 ** (5 - len(nums))]
+    if any(not 0 <= n < lim for n, lim in zip(nums, limits)):
+        return None
+    value = 0
+    for n in nums[:-1]:
+        value = value * 256 + n
+    value = value * 256 ** (5 - len(nums)) + nums[-1]
+    return str(ipaddress.IPv4Address(value))
+
 
 def safe_urlparse(url):
     """``urlparse``, or None for a URL it rejects (an unclosed ``[`` raises "Invalid IPv6 URL").
@@ -75,7 +108,7 @@ def extract_urls(norm_text):
             url = re.sub(r"\s+", "", m.group(0)).rstrip(".,;:!?")
             full = url if url.lower().startswith("http") else "http://" + url
             host = url_hostname(full)
-            if "." not in host:
+            if "." not in host and not ip_host(host):
                 continue
             seen.add((m.start(), m.end()))
             found.append({"url": url, "host": host, "domain": registered_domain(host),
