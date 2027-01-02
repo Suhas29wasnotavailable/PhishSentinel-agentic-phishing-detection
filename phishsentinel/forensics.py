@@ -3,7 +3,7 @@ import math
 import re
 from urllib.parse import parse_qs
 
-from .text import normalize, registered_domain, safe_urlparse, url_hostname
+from .text import ip_host, normalize, registered_domain, safe_urlparse, url_hostname
 
 
 BRANDS = {"paypal": ["paypal.com"], "microsoft": ["microsoft.com", "microsoftonline.com", "office.com", "live.com", "outlook.com"],
@@ -118,8 +118,10 @@ def url_intel(e):
     known = LEGIT_DOMAINS | e.get("trusted", set())
     for u in urls:
         host, sp = u["host"], [u["span"]]
-        if re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", host):
-            out.append(sig("U-ip", "URL", "raw_ip_link", 2.0, u["url"], "T1566.002", sp, "url"))
+        ip = ip_host(host)
+        if ip:
+            shown = u["url"] if ip == host else f"{u['url']} (= {ip})"
+            out.append(sig("U-ip", "URL", "raw_ip_link", 2.0, shown, "T1566.002", sp, "url"))
         sub_labels = len(host.split(".")) - len(u["domain"].split("."))
         if sub_labels >= 4 and u["domain"] not in known:
             out.append(sig("U-deep", "URL", "deep_subdomain", 0.6, f"{sub_labels} subdomain levels in {host}", "T1583.001", sp, "url"))
